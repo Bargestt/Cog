@@ -147,12 +147,11 @@ FReply SCogImguiWidget::HandleKeyEvent(const FKeyEvent& KeyEvent, bool Down) con
     {
         return FReply::Unhandled();
     }
-
-    // ILL Change
-//    if (KeyEvent.GetKey().IsGamepadKey())
-//    {
-//        return FReply::Unhandled();
-//    }
+    
+    if (KeyEvent.GetKey().IsGamepadKey())
+    {
+        return FReply::Unhandled();
+    }
 
     if (const UWorld* World = Context->GetGameViewport()->GetWorld())
     {
@@ -187,12 +186,11 @@ FReply SCogImguiWidget::HandleKeyEvent(const FKeyEvent& KeyEvent, bool Down) con
 
 //--------------------------------------------------------------------------------------------------------------------------
 FReply SCogImguiWidget::OnAnalogValueChanged(const FGeometry& MyGeometry, const FAnalogInputEvent& AnalogInputEvent)
-{
-    // ILL Change
-//    if (AnalogInputEvent.GetKey().IsGamepadKey())
-//    {
-//        return FReply::Unhandled();
-//    }
+{    
+    if (AnalogInputEvent.GetKey().IsGamepadKey())
+    {
+        return FReply::Unhandled();
+    }
 
     return FReply::Handled();
 }
