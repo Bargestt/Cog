@@ -27,7 +27,7 @@ void FCogWindow_Settings::Initialize()
     ImGuiIO& IO = ImGui::GetIO();
     FCogImguiHelper::SetFlags(IO.ConfigFlags, ImGuiConfigFlags_ViewportsEnable, Config->bEnableViewports);
     FCogImguiHelper::SetFlags(IO.ConfigFlags, ImGuiConfigFlags_NavEnableKeyboard, Config->bNavEnableKeyboard);
-    //FCogImguiHelper::SetFlags(IO.ConfigFlags, ImGuiConfigFlags_NavEnableGamepad, Config->bNavEnableGamepad);
+    FCogImguiHelper::SetFlags(IO.ConfigFlags, ImGuiConfigFlags_NavEnableGamepad, Config->bNavEnableGamepad);
     //FCogImguiHelper::SetFlags(IO.ConfigFlags, ImGuiConfigFlags_NavNoCaptureKeyboard, Config->bNavNoCaptureInput);
 
     GetOwner()->GetContext().SetDPIScale(Config->DPIScale);
@@ -51,7 +51,7 @@ void FCogWindow_Settings::PreSaveConfig()
     { return; }
 
     Config->bNavEnableKeyboard = IO.ConfigFlags & ImGuiConfigFlags_NavEnableKeyboard;
-    //Config->bNavEnableGamepad = IO.ConfigFlags & ImGuiConfigFlags_NavEnableGamepad;
+    Config->bNavEnableGamepad = IO.ConfigFlags & ImGuiConfigFlags_NavEnableGamepad;
     //Config->bNavNoCaptureInput = IO.ConfigFlags & ImGuiConfigFlags_NavNoCaptureKeyboard;
 
     const FCogImguiContext& Context = GetOwner()->GetContext();
@@ -128,8 +128,8 @@ void FCogWindow_Settings::RenderContent()
         FCogWidgets::ItemTooltipWrappedText("Use the keyboard to navigate in ImGui windows with the following keys : Tab, Directional Arrows, Space, Enter.");
 
         //-------------------------------------------------------------------------------------------
-        //ImGui::CheckboxFlags("Gamepad Navigation", &IO.ConfigFlags, ImGuiConfigFlags_NavEnableGamepad);
-        //FCogWidgets::ItemTooltipWrappedText("Use the gamepad to navigate in ImGui windows.");
+        ImGui::CheckboxFlags("Gamepad Navigation", &IO.ConfigFlags, ImGuiConfigFlags_NavEnableGamepad);
+        FCogWidgets::ItemTooltipWrappedText("Use the gamepad to navigate in ImGui windows.");
 
         //-------------------------------------------------------------------------------------------
         ImGui::Checkbox("Disable Conflicting Commands", &Config->bDisableConflictingCommands);

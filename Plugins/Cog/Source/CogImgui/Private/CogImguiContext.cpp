@@ -102,6 +102,9 @@ void FCogImguiContext::Initialize(UGameViewportClient* InGameViewport)
     IO.BackendFlags |= ImGuiBackendFlags_HasMouseHoveredViewport;
     IO.BackendFlags |= ImGuiBackendFlags_RendererHasViewports;
     IO.BackendFlags |= ImGuiBackendFlags_RendererHasVtxOffset;
+    
+    IO.BackendFlags |= ImGuiBackendFlags_HasGamepad;
+    //IO.ConfigNavSwapGamepadButtons = true;
 
     //--------------------------------------------------------------------
     // 
