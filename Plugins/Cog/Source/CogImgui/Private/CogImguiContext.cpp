@@ -5,6 +5,7 @@
 #include "CogImguiInputCatcherWidget.h"
 #include "CogImguiInputHelper.h"
 #include "CogImguiWidget.h"
+#include "CogInputProcessor.h"
 #include "Engine/Console.h"
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
@@ -66,6 +67,8 @@ void FCogImguiContext::Initialize(UGameViewportClient* InGameViewport)
 {
     IMGUI_CHECKVERSION();
 
+    InputProcessor = MakeShared<FCogInputProcessor>(this);    
+    
     GameViewport = InGameViewport;
 
     // ImGui Context must be created before creating widgets as widgets can receive events that uses the ImGui context right away.
@@ -760,6 +763,7 @@ void FCogImguiContext::SetEnableInput(const bool InValue)
 
     if (bEnableInput)
     {
+        FSlateApplication::Get().RegisterInputPreProcessor(InputProcessor, 0);
         FSlateThrottleManager::Get().DisableThrottle(true);
         bIsThrottleDisabled = true;
 
@@ -772,6 +776,7 @@ void FCogImguiContext::SetEnableInput(const bool InValue)
     }
     else
     {
+        FSlateApplication::Get().UnregisterInputPreProcessor(InputProcessor);
         if (bIsThrottleDisabled)
         {
             FSlateThrottleManager::Get().DisableThrottle(false);
