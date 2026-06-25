@@ -131,8 +131,8 @@ public:
     UPROPERTY(Config)
     FCogInputChord Shortcut_ResetLayout = FCogInputChord();
 
-    //UPROPERTY(Config)
-    //bool bNavEnableGamepad = false;
+    UPROPERTY(Config)
+    bool bNavEnableGamepad = true;
 
     //UPROPERTY(Config)
     //bool bNavNoCaptureInput = true;
@@ -166,6 +166,7 @@ public:
         Shortcut_SaveLayout3 = FCogInputChord();
         Shortcut_SaveLayout4 = FCogInputChord();
         Shortcut_ResetLayout = FCogInputChord();
+        bNavEnableGamepad = true;
         Font = FString();
     }
 };

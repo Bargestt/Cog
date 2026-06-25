@@ -743,9 +743,9 @@ void UCogSubsystem::RenderMenuItem(FCogWindow& Window, const char* MenuItemName)
         {
             Window.RenderContent();
             ImGui::EndMenu();
-        }
+        }       
 
-        if (ImGui::IsItemClicked(ImGuiMouseButton_Left))
+        if (ImGui::IsItemClicked(ImGuiMouseButton_Left) || (ImGui::IsItemHovered(ImGuiHoveredFlags_None) && ImGui::IsKeyPressed(ImGuiKey_GamepadFaceLeft)))
         {
             Window.SetIsVisible(!Window.GetIsVisible());
         }
