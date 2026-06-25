@@ -142,6 +142,8 @@ protected:
     void SetLocalPlayerController(APlayerController& PlayerController);
 
     virtual void ToggleInputMode();
+    
+    virtual void TryToggleInputModeCombo();
 
     virtual void DisableInputMode();
 
@@ -149,7 +151,10 @@ protected:
 
     virtual void RequestDisableCommandsConflictingWithShortcuts();
     
-    virtual bool BindShortcut(FCogShortcut& InShortcut) const;
+    virtual bool BindShortcut(FCogShortcut& InShortcut);
+    
+    virtual bool IsShortcutPressed(const FCogShortcut& InShortcut) const;
+    virtual bool IsShortcutPressed(const FName& InShortcutName) const;
 
     virtual void RenderWidgets();
 
@@ -200,7 +205,8 @@ protected:
 
     TArray<FCogWindow*> Widgets;
 
-    TArray<FCogShortcut> Shortcuts; 
+    TArray<FCogShortcut> Shortcuts;
+    TArray<FName> PressedShortcuts;
 
     int32 WidgetsOrderIndex = 0;
 

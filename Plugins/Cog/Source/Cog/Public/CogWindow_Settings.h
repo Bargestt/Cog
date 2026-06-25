@@ -104,6 +104,15 @@ public:
     UPROPERTY(Config)
     FCogInputChord Shortcut_ToggleImguiInput = FCogInputChord(EKeys::F1, true);
 
+    
+    UPROPERTY(Config)
+    FCogInputChord Shortcut_ToggleImguiInputCombo_P1 = FCogInputChord(EKeys::Gamepad_LeftThumbstick, true);
+    
+    UPROPERTY(Config)
+    FCogInputChord Shortcut_ToggleImguiInputCombo_P2 = FCogInputChord(EKeys::Gamepad_RightShoulder, true);
+    
+    
+    
     UPROPERTY(Config)
     FCogInputChord Shortcut_LoadLayout1 = FCogInputChord(EKeys::F2, true);
 

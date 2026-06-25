@@ -599,7 +599,7 @@ bool FCogWidgets::Key(FKey& InKey)
         for (int32 i = 0; i < AllKeys.Num(); ++i)
         {
             const FKey Key = AllKeys[i];
-            if (Key.IsDigital() == false || Key.IsDeprecated() || Key.IsBindableToActions() == false || Key.IsMouseButton() || Key.IsTouch() || Key.IsGamepadKey())
+            if (Key.IsDigital() == false || Key.IsDeprecated() || Key.IsBindableToActions() == false || Key.IsMouseButton() || Key.IsTouch())
             {
                 continue;
             }
