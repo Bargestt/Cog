@@ -171,6 +171,7 @@ void FCogImguiContext::Shutdown()
 {
     FCogImGuiContextScope ImGuiContextScope(Context, PlotContext);
 
+    
     //------------------------------------------------------------------
     // NetImgui must be shutdown before imgui as it uses context hooks
     //------------------------------------------------------------------
@@ -196,8 +197,10 @@ void FCogImguiContext::Shutdown()
         if (const TSharedPtr<GenericApplication> PlatformApplication = FSlateApplication::Get().GetPlatformApplication())
         {
             PlatformApplication->OnDisplayMetricsChanged().RemoveAll(this);
-        }
+        }       
+        FSlateApplication::Get().UnregisterInputPreProcessor(InputProcessor);
     }
+    InputProcessor.Reset();
 
     if (GameViewport != nullptr)
     {
