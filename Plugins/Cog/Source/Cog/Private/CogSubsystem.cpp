@@ -96,6 +96,10 @@ void UCogSubsystem::TryInitialize(UWorld& World)
     
     UCogWindowConfig_Settings* SettingsPtr = Settings.Get();
     AddShortcut(SettingsPtr, &UCogWindowConfig_Settings::Shortcut_ToggleImguiInput, FSimpleDelegate::CreateLambda([this] () { ToggleInputMode(); }));
+    
+    AddShortcut(SettingsPtr, &UCogWindowConfig_Settings::Shortcut_ToggleImguiInputCombo_P1, FSimpleDelegate::CreateUObject(this, &ThisClass::TryToggleInputModeCombo));
+    AddShortcut(SettingsPtr, &UCogWindowConfig_Settings::Shortcut_ToggleImguiInputCombo_P2, FSimpleDelegate::CreateUObject(this, &ThisClass::TryToggleInputModeCombo));
+    
     AddShortcut(SettingsPtr, &UCogWindowConfig_Settings::Shortcut_LoadLayout1,      FSimpleDelegate::CreateLambda([this] () { LoadLayout(1); }));
     AddShortcut(SettingsPtr, &UCogWindowConfig_Settings::Shortcut_LoadLayout2,      FSimpleDelegate::CreateLambda([this] () { LoadLayout(2); }));
     AddShortcut(SettingsPtr, &UCogWindowConfig_Settings::Shortcut_LoadLayout3,      FSimpleDelegate::CreateLambda([this] () { LoadLayout(3); }));
@@ -1019,6 +1023,21 @@ void UCogSubsystem::ToggleInputMode()
     Context.SetEnableInput(!Context.GetEnableInput());
 }
 
+void UCogSubsystem::TryToggleInputModeCombo()
+{
+    if (!IsShortcutPressed(GET_MEMBER_NAME_CHECKED(UCogWindowConfig_Settings, Shortcut_ToggleImguiInputCombo_P1)))
+    {
+        return;
+    }
+    
+    if (!IsShortcutPressed(GET_MEMBER_NAME_CHECKED(UCogWindowConfig_Settings, Shortcut_ToggleImguiInputCombo_P2)))
+    {
+        return;
+    }
+    
+   ToggleInputMode(); 
+}
+
 //--------------------------------------------------------------------------------------------------------------------------
 void UCogSubsystem::DisableInputMode()
 {
@@ -1060,7 +1079,7 @@ void UCogSubsystem::AddShortcut(const UObject& InInstance, const FProperty& InPr
 }
 
 //--------------------------------------------------------------------------------------------------------------------------
-bool UCogSubsystem::BindShortcut(FCogShortcut& InShortcut) const
+bool UCogSubsystem::BindShortcut(FCogShortcut& InShortcut)
 {
     UObject* Config = const_cast<UObject*>(InShortcut.Config.Get());
     if (Config == nullptr)
@@ -1074,28 +1093,51 @@ bool UCogSubsystem::BindShortcut(FCogShortcut& InShortcut) const
     if (InputChord == nullptr)
     { return false; }
         
-    FInputKeyBinding InputBinding(*InputChord, IE_Pressed);
-
-    InputBinding.KeyDelegate.GetDelegateForManualSet() = FInputActionHandlerSignature::CreateLambda([this, &InShortcut]()
-        {
-            FCogImGuiContextScope ImGuiContextScope(Context);
-
-            if (ImGui::GetIO().WantTextInput == false || InShortcut.InputChord.bTriggerWhenImguiWantTextInput)
-            {
-                InShortcut.Delegate.ExecuteIfBound();
-            }
-        });
-
-
     if (UInputComponent* InputComponentPtr = InputComponent.Get())
     {
-        InputComponentPtr->KeyBindings.Add(InputBinding);
+        {
+            FInputKeyBinding InputBinding(FInputChord(*InputChord), IE_Pressed);
+            
+            InputBinding.KeyDelegate.GetDelegateForManualSet() = FInputActionHandlerSignature::CreateLambda([this, InShortcut]()
+            {
+                PressedShortcuts.AddUnique(InShortcut.PropertyName);
+                
+                FCogImGuiContextScope ImGuiContextScope(Context);                
+                if (ImGui::GetIO().WantTextInput == false || InShortcut.InputChord.bTriggerWhenImguiWantTextInput)
+                {                    
+                    InShortcut.Delegate.ExecuteIfBound();
+                }
+            });
+            InputComponentPtr->KeyBindings.Add(InputBinding);
+        }
+        
+        {
+            FInputKeyBinding InputBinding(FInputChord(*InputChord), IE_Released);
+            InputBinding.bConsumeInput = false;
+
+            InputBinding.KeyDelegate.GetDelegateForManualSet() = FInputActionHandlerSignature::CreateLambda([this, InShortcut]()
+            {
+                 PressedShortcuts.Remove(InShortcut.PropertyName);
+            });  
+            InputComponentPtr->KeyBindings.Add(InputBinding);
+        }
+        
     }
     
     InShortcut.InputChord = *InputChord;
 
     FCogImguiInputHelper::GetPrioritizedShortcuts().AddUnique(*InputChord);
     return true;
+}
+
+bool UCogSubsystem::IsShortcutPressed(const FCogShortcut& InShortcut) const
+{    
+    return IsShortcutPressed(InShortcut.PropertyName);
+}
+
+bool UCogSubsystem::IsShortcutPressed(const FName& InShortcutName) const
+{
+    return !InShortcutName.IsNone() && PressedShortcuts.Contains(InShortcutName);
 }
 
 //--------------------------------------------------------------------------------------------------------------------------
@@ -1112,7 +1154,8 @@ void UCogSubsystem::RebindShortcut(const UCogCommonConfig& InConfig, const FProp
         KeyBinding.KeyDelegate.Unbind();
     }
     InputComponentPtr->KeyBindings.Empty();
-
+    PressedShortcuts.Empty();
+    
     for (FCogShortcut& Shortcut : Shortcuts)
     {
         BindShortcut(Shortcut);
