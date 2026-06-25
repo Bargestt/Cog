@@ -14459,7 +14459,9 @@ static void ImGui::NavUpdateWindowing()
         // FIXME-NAV: This should be done in NavInit.. or in FocusWindow... However in both of those cases,
         // we won't have a guarantee that windows has been visible before and therefore NavLayersActiveMask*
         // won't be valid.
-        if (apply_focus_window->DC.NavLayersActiveMaskNext == (1 << ImGuiNavLayer_Menu))
+        
+        // ILL Change - Add ##MainMenuBar to base focus layers
+        if (apply_focus_window->DC.NavLayersActiveMaskNext == (1 << ImGuiNavLayer_Menu) || apply_focus_window == FindWindowByName("##MainMenuBar"))
             g.NavLayer = ImGuiNavLayer_Menu;
 
         // Request OS level focus
